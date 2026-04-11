@@ -28,13 +28,34 @@ get_status() {
 
 toggle() {
     if systemctl is-active --quiet twingate.service; then
-        # Disconnect
-        if run_sudo "twingate stop"; then
-            notify-send -u normal -i network-vpn "Twingate" "VPN Disconnected"
+        # Check if we need to authenticate
+        status=$(twingate status 2>&1)
+        if echo "$status" | grep -qi "authenticating"; then
+            # Extract and open the auth URL
+            auth_url=$(echo "$status" | grep -oP 'https://[^\s]+')
+            if [ -n "$auth_url" ]; then
+                notify-send -u normal -i network-vpn "Twingate" "Opening browser for authentication..."
+                xdg-open "$auth_url" &
+            fi
+        else
+            # Already connected, disconnect
+            if run_sudo "twingate stop"; then
+                notify-send -u normal -i network-vpn "Twingate" "VPN Disconnected"
+            fi
         fi
     else
-        # Start in terminal to show auth URL and handle browser opening
-        wezterm start -- bash -c "sudo twingate start; echo 'Press Enter to close...'; read"
+        # Start the service
+        if run_sudo "systemctl start twingate.service"; then
+            notify-send -u normal -i network-vpn "Twingate" "Service started, checking auth..."
+            sleep 2
+            # Check if auth is needed and open browser
+            status=$(twingate status 2>&1)
+            auth_url=$(echo "$status" | grep -oP 'https://[^\s]+')
+            if [ -n "$auth_url" ]; then
+                notify-send -u normal -i network-vpn "Twingate" "Opening browser for authentication..."
+                xdg-open "$auth_url" &
+            fi
+        fi
     fi
 }
 
