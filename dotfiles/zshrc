@@ -74,7 +74,6 @@ plugins=(
   git
   wd
   bun
-  dotenv
   zsh-interactive-cd
 )
 
@@ -122,3 +121,30 @@ alias zshconfig="nvim ~/.zshrc"
 #
 alias list="ls -l -a"
 alias ls="eza --color=always --long --git --icons=always"
+
+# HDMI hotplug recovery - re-scans monitors without rebooting
+alias fix-hdmi='hyprctl reload && sleep 1 && hyprctl dispatch dpms on && echo "Monitors reloaded. If HDMI still missing, try: fix-hdmi-hard"'
+alias fix-hdmi-hard='sudo sh -c "echo 1 > /sys/class/drm/card1-HDMI-A-1/status" 2>/dev/null; hyprctl reload && sleep 1 && hyprctl dispatch dpms on && echo "Forced HDMI re-detect done."'
+
+# opencode
+export PATH=/home/lvcas/.opencode/bin:$PATH
+
+# rvm
+source "/etc/profile.d/rvm.sh"
+
+export NVM_DIR="$HOME/.nvm"
+[ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"  # This loads nvm
+[ -s "$NVM_DIR/bash_completion" ] && \. "$NVM_DIR/bash_completion"  # This loads nvm bash_completion
+
+export PATH=$PATH:/home/lvcas/.spicetify
+
+# bun completions
+[ -s "/home/lvcas/.bun/_bun" ] && source "/home/lvcas/.bun/_bun"
+
+# bun
+export BUN_INSTALL="$HOME/.bun"
+export PATH="$BUN_INSTALL/bin:$PATH"
+
+# bun
+export BUN_INSTALL="$HOME/.bun"
+export PATH="$BUN_INSTALL/bin:$PATH"

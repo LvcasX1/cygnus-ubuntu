@@ -4,7 +4,7 @@ local config = wezterm.config_builder()
 
 -- Font settings
 config.font = wezterm.font("Hack Nerd Font")
-config.font_size = 12.0
+config.font_size = 10.0
 
 -- Window appearance
 config.window_background_opacity = 0.9
@@ -38,9 +38,9 @@ config.cursor_blink_rate = 500
 
 -- Tab bar
 config.enable_tab_bar = true
-config.hide_tab_bar_if_only_one_tab = true
+config.hide_tab_bar_if_only_one_tab = false
 config.use_fancy_tab_bar = false
-config.tab_bar_at_bottom = false
+config.tab_bar_at_bottom = true
 
 -- Window decorations
 config.window_decorations = "RESIZE"
@@ -60,7 +60,7 @@ config.audible_bell = "Disabled"
 config.enable_wayland = false
 
 -- Performance
-config.front_end = "WebGpu"
+config.front_end = "OpenGL"
 
 -- Key bindings (some useful defaults)
 config.keys = {
@@ -73,7 +73,7 @@ config.keys = {
 	{ key = "v", mods = "SUPER", action = wezterm.action.PasteFrom("Clipboard") },
 
 	-- New tab
-	{ key = "t", mods = "CTRL|SHIFT", action = wezterm.action.SpawnTab("CurrentPaneDomain") },
+	{ key = "t", mods = "CTRL", action = wezterm.action.SpawnTab("CurrentPaneDomain") },
 
 	-- Close tab
 	{ key = "w", mods = "CTRL|SHIFT", action = wezterm.action.CloseCurrentTab({ confirm = false }) },
@@ -85,6 +85,10 @@ config.keys = {
 	-- Split panes
 	{ key = "d", mods = "CTRL", action = wezterm.action.SplitHorizontal({ domain = "CurrentPaneDomain" }) },
 	{ key = "D", mods = "CTRL", action = wezterm.action.SplitVertical({ domain = "CurrentPaneDomain" }) },
+
+	-- Navigate Panes
+	{ key = "e", mods = "CTRL|ALT", action = wezterm.action({ ActivatePaneDirection = "Prev" }) },
+	{ key = "r", mods = "CTRL|ALT", action = wezterm.action({ ActivatePaneDirection = "Next" }) },
 
 	-- Font size
 	{ key = "+", mods = "CTRL|SHIFT", action = wezterm.action.IncreaseFontSize },
