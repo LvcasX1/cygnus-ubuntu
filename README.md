@@ -40,6 +40,7 @@ This project is built upon the work of these amazing projects:
 - **Kitty** - Alternative terminal
 - **Zsh** - Shell with Oh-My-Zsh
 - **Starship** - Cross-shell prompt
+- **Yazi** - Terminal file manager
 
 ### Development
 - **Neovim** - With LazyVim configuration
@@ -53,6 +54,8 @@ This project is built upon the work of these amazing projects:
 - **Kvantum** - Qt theme engine
 - **qt5ct/qt6ct** - Qt configuration
 - **Wallust** - Colorscheme generation
+- **Hack Nerd Font** - System font
+- **JetBrains Mono Nerd Font** - Monospace/terminal font
 
 ### Utilities
 - **btop** - System monitor

@@ -81,6 +81,20 @@ if ! command -v starship &> /dev/null; then
     curl -sS https://starship.rs/install.sh | sh -s -- -y
 fi
 
+# Yazi (terminal file manager)
+if ! command -v yazi &> /dev/null; then
+    print_info "Installing Yazi (terminal file manager)..."
+    YAZI_VERSION=$(curl -s "https://api.github.com/repos/sxyazi/yazi/releases/latest" | jq -r '.tag_name')
+    wget -q "https://github.com/sxyazi/yazi/releases/download/${YAZI_VERSION}/yazi-x86_64-unknown-linux-gnu.zip" -O /tmp/yazi.zip
+    unzip -o /tmp/yazi.zip -d /tmp/yazi-extract
+    sudo install -m 755 /tmp/yazi-extract/yazi-x86_64-unknown-linux-gnu/yazi /usr/local/bin/yazi
+    sudo install -m 755 /tmp/yazi-extract/yazi-x86_64-unknown-linux-gnu/ya /usr/local/bin/ya
+    rm -rf /tmp/yazi.zip /tmp/yazi-extract
+    print_success "Yazi installed"
+else
+    print_info "Yazi already installed"
+fi
+
 # Set Zsh as default shell
 if [[ "$SHELL" != *"zsh"* ]]; then
     print_info "Setting Zsh as default shell..."
@@ -92,6 +106,6 @@ fi
 
 print_success "Shell setup complete!"
 print_info "Plugins installed: zsh-syntax-highlighting, zsh-autosuggestions, zsh-completions"
-print_info "Tools installed: mise, zoxide, fzf, starship"
+print_info "Tools installed: mise, zoxide, fzf, starship, yazi"
 print_info ""
 print_info "After symlinking your .zshrc, restart your terminal or run: source ~/.zshrc"

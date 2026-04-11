@@ -122,6 +122,16 @@ alias zshconfig="nvim ~/.zshrc"
 alias list="ls -l -a"
 alias ls="eza --color=always --long --git --icons=always"
 
+# Yazi - cd to last directory on exit
+function yy() {
+    local tmp="$(mktemp -t "yazi-cwd.XXXXXX")" cwd
+    yazi "$@" --cwd-file="$tmp"
+    if cwd="$(command cat -- "$tmp")" && [ -n "$cwd" ] && [ "$cwd" != "$PWD" ]; then
+        builtin cd -- "$cwd"
+    fi
+    rm -f -- "$tmp"
+}
+
 # HDMI hotplug recovery - re-scans monitors without rebooting
 alias fix-hdmi='hyprctl reload && sleep 1 && hyprctl dispatch dpms on && echo "Monitors reloaded. If HDMI still missing, try: fix-hdmi-hard"'
 alias fix-hdmi-hard='sudo sh -c "echo 1 > /sys/class/drm/card1-HDMI-A-1/status" 2>/dev/null; hyprctl reload && sleep 1 && hyprctl dispatch dpms on && echo "Forced HDMI re-detect done."'

@@ -107,16 +107,29 @@ print_info "Installing JetBrains Mono Nerd Font..."
 FONT_DIR="$HOME/.local/share/fonts"
 mkdir -p "$FONT_DIR"
 
+NF_VERSION=$(curl -s "https://api.github.com/repos/ryanoasis/nerd-fonts/releases/latest" | jq -r '.tag_name')
+
 if [[ ! -f "$FONT_DIR/JetBrainsMonoNerdFont-Regular.ttf" ]]; then
-    NF_VERSION=$(curl -s "https://api.github.com/repos/ryanoasis/nerd-fonts/releases/latest" | jq -r '.tag_name')
     wget -q "https://github.com/ryanoasis/nerd-fonts/releases/download/${NF_VERSION}/JetBrainsMono.zip" -O /tmp/JetBrainsMono.zip
     unzip -o /tmp/JetBrainsMono.zip -d "$FONT_DIR"
     rm /tmp/JetBrainsMono.zip
-    fc-cache -fv
     print_success "JetBrains Mono Nerd Font installed"
 else
     print_info "JetBrains Mono Nerd Font already installed"
 fi
+
+# Hack Nerd Font (system font)
+print_info "Installing Hack Nerd Font..."
+if [[ ! -f "$FONT_DIR/HackNerdFont-Regular.ttf" ]]; then
+    wget -q "https://github.com/ryanoasis/nerd-fonts/releases/download/${NF_VERSION}/Hack.zip" -O /tmp/Hack.zip
+    unzip -o /tmp/Hack.zip -d "$FONT_DIR"
+    rm /tmp/Hack.zip
+    print_success "Hack Nerd Font installed"
+else
+    print_info "Hack Nerd Font already installed"
+fi
+
+fc-cache -fv
 
 # GTK/Qt theming tools
 print_info "Installing theming tools..."
