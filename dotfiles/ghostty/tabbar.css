@@ -1,0 +1,43 @@
+/*
+ * Slim down the tab bar. Ghostty's GTK4 build uses libadwaita's AdwTabBar,
+ * whose CSS nodes are "tabbar" > "tabbox" > "tab".
+ *
+ * Tune these live with:  env GTK_DEBUG=interactive ghostty
+ * CSS errors print to the terminal Ghostty was launched from.
+ */
+
+/* The bar itself: drop its minimum height and internal padding. */
+tabbar tabbox {
+  min-height: 0;
+  padding: 0;
+}
+
+tabbar > revealer > box {
+  min-height: 0;
+  padding: 0;
+}
+
+/* Individual tabs. min-height is the main knob for bar height. */
+tabbar tab {
+  min-height: 20px;
+  min-width: 0;
+  margin: 0;
+  padding: 0 6px;
+  font-size: 0.8em;
+}
+
+/* The per-tab close button sets its own floor on tab height, so shrink it
+ * too or it will keep the tab tall. */
+tabbar tab button.image-button {
+  min-height: 16px;
+  min-width: 16px;
+  padding: 0;
+}
+
+/* The new-tab button and any other buttons docked in the bar. */
+tabbar .start-action button,
+tabbar .end-action button {
+  min-height: 20px;
+  min-width: 20px;
+  padding: 0 4px;
+}
