@@ -36,7 +36,8 @@ This project is built upon the work of these amazing projects:
 - **wlogout** - Power menu
 
 ### Terminal & Shell
-- **WezTerm** - GPU-accelerated terminal
+- **Ghostty** - GPU-accelerated terminal (default)
+- **WezTerm** - Alternative terminal
 - **Kitty** - Alternative terminal
 - **Zsh** - Shell with Oh-My-Zsh
 - **Starship** - Cross-shell prompt
@@ -223,7 +224,7 @@ Default modifier key: `SUPER` (Windows key)
 ### Applications
 | Keybinding | Action |
 |------------|--------|
-| `SUPER + Return` | Terminal (WezTerm) |
+| `SUPER + Return` | Terminal (Ghostty) |
 | `SUPER + D` | App launcher (rofi) |
 | `SUPER + E` | File manager |
 | `SUPER + B` | Browser |
