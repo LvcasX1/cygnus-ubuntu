@@ -74,7 +74,7 @@ declare -a DIFF_DETAILS=()
 echo -e "${CYAN}[Configuration Directories]${NC}"
 echo ""
 
-for dir in btop cava fastfetch gtk-3.0 hypr kitty Kvantum nvim qt5ct qt6ct rofi swaync wallust waybar wezterm; do
+for dir in btop cava fastfetch ghostty gtk-3.0 hypr kitty Kvantum nvim qt5ct qt6ct rofi swaync wallust waybar wezterm; do
     compare_dir "$dir"
 done
 

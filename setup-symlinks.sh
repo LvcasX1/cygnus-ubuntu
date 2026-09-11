@@ -111,6 +111,12 @@ if [[ -d "$DOTFILES_DIR/swaync" ]]; then
     create_symlink "$DOTFILES_DIR/swaync" "$HOME/.config/swaync"
 fi
 
+# Ghostty configuration
+if [[ -d "$DOTFILES_DIR/ghostty" ]]; then
+    print_info "Setting up Ghostty configuration..."
+    create_symlink "$DOTFILES_DIR/ghostty" "$HOME/.config/ghostty"
+fi
+
 # WezTerm configuration
 if [[ -d "$DOTFILES_DIR/wezterm" ]]; then
     print_info "Setting up WezTerm configuration..."

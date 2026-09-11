@@ -122,7 +122,7 @@ run_automated() {
     print_info "Test 3: Checking dotfiles structure..."
     docker run --rm "$IMAGE_NAME" bash -c '
         cd ~/.config/cygnus-ubuntu/dotfiles
-        expected="hypr rofi waybar nvim swaync wezterm kitty btop cava fastfetch Kvantum qt5ct zshrc"
+        expected="hypr rofi waybar nvim swaync ghostty wezterm kitty btop cava fastfetch Kvantum qt5ct zshrc"
         errors=0
         for item in $expected; do
             if [[ -e "$item" ]]; then

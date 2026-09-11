@@ -115,6 +115,14 @@ sudo apt install -y \
     kitty \
     wezterm
 
+# Ghostty (default terminal)
+print_info "Installing Ghostty..."
+if apt-cache show ghostty &> /dev/null; then
+    sudo apt install -y ghostty
+else
+    print_warning "Ghostty not found in repos, keeping WezTerm as terminal"
+fi
+
 # File manager
 print_info "Installing file manager..."
 sudo apt install -y nautilus

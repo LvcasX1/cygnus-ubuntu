@@ -132,6 +132,7 @@ cygnus-ubuntu/
 │   ├── cava/               # Audio visualizer config
 │   ├── fastfetch/          # System info config
 │   ├── dconf/              # GNOME/GTK settings backup
+│   ├── ghostty/            # Ghostty terminal config (default)
 │   ├── gtk-3.0/            # GTK3 settings
 │   ├── hypr/               # Hyprland configuration
 │   │   ├── cygnus-ubuntu/  # Main Cygnus-Ubuntu config
@@ -157,7 +158,7 @@ cygnus-ubuntu/
 │   ├── swaync/             # Notification center
 │   ├── wallust/            # Colorscheme generator
 │   ├── waybar/             # Status bar config
-│   ├── wezterm/            # Terminal config
+│   ├── wezterm/            # WezTerm terminal config
 │   └── zshrc               # Shell configuration
 ├── scripts/                # Installation scripts
 │   ├── install-apps.sh
