@@ -1,0 +1,248 @@
+#!/usr/bin/env zsh
+#
+# p10k-solitude-colors — repaint a Powerlevel10k config in the Solitude palette.
+#
+# Idempotent and re-runnable. `p10k configure` rewrites ~/.p10k.zsh with bright
+# 256-color defaults; run this afterwards to put it back on the slate ramp.
+#
+# Colors are written as ANSI slots 0-15, never as hex. Solitude defines those
+# slots in the Ghostty config (dotfiles/ghostty/config), so the prompt inherits
+# the terminal's palette — set the theme once and every client follows, with
+# nothing to re-sync here.
+#
+#   0 #101315   1 #565d60   2 #9fa5a9   3 #d9dbdc
+#   4 #798186   5 #aeaeae   6 #707070   7 #cacccc
+#   8 #4b4e55   9 #de6145  10 #343d41  11 #c9c2b4
+#  12 #5d6367  13 #9a9a9a  14 #707070  15 #a5aeb4
+#
+# Roles used below:
+#   7  foreground  #cacccc  primary info: dir anchor, git branch
+#   4  accent      #798186  active state: prompt char, git icon, env/context
+#  12  slate       #5d6367  supporting: dir base, file-manager shells
+#   6  soft        #707070  ambient: toolchain versions, meters, timings
+#   8  muted       #4b4e55  recessed: shortened path, loading, clock, rulers
+#  11  warm        #c9c2b4  warning: dirty tree, thresholds, root/remote
+#   9  urgent      #de6145  the theme's only hue — errors and criticals only
+
+emulate -L zsh -o extended_glob -o no_unset
+setopt err_return
+
+local -a files
+files=("${@:-$HOME/.p10k.zsh}")
+
+# Segment colors, keyed by the POWERLEVEL9K_* variable name exactly as it
+# appears in the config (brace groups included).
+local -A colors=(
+  # chrome
+  RULER                                   8
+  MULTILINE_FIRST_PROMPT_GAP              8
+  OS_ICON                                 4
+
+  # prompt char: accent on success, the one warm color on failure
+  'PROMPT_CHAR_OK_{VIINS,VICMD,VIVIS,VIOWR}'     4
+  'PROMPT_CHAR_ERROR_{VIINS,VICMD,VIVIS,VIOWR}'  9
+
+  # dir: anchors read first, shortened segments recede
+  DIR                                     12
+  DIR_SHORTENED                           8
+  DIR_ANCHOR                              7
+  DIR_WORK                                12
+  DIR_WORK_SHORTENED                      8
+  DIR_WORK_ANCHOR                         7
+  DIR_WORK_NOT_WRITABLE                   12
+  DIR_WORK_NOT_WRITABLE_SHORTENED         8
+  DIR_WORK_NOT_WRITABLE_ANCHOR            7
+  DIR_WORK_NON_EXISTENT                   12
+  DIR_WORK_NON_EXISTENT_SHORTENED         8
+  DIR_WORK_NON_EXISTENT_ANCHOR            7
+
+  # vcs (vcs_info fallback path; the gitstatus path is the formatter below)
+  VCS_CLEAN                               4
+  VCS_UNTRACKED                           4
+  VCS_MODIFIED                            11
+
+  # status
+  STATUS_OK                               4
+  STATUS_OK_PIPE                          4
+  STATUS_ERROR                            9
+  STATUS_ERROR_SIGNAL                     9
+  STATUS_ERROR_PIPE                       9
+
+  COMMAND_EXECUTION_TIME                  6
+  BACKGROUND_JOBS                         4
+  DIRENV                                  11
+
+  # toolchain versions — uniformly ambient, so they read as texture
+  ASDF                                    6
+  ASDF_RUBY                               6
+  ASDF_PYTHON                             6
+  ASDF_GOLANG                             6
+  ASDF_NODEJS                             6
+  ASDF_RUST                               6
+  ASDF_DOTNET_CORE                        6
+  ASDF_FLUTTER                            6
+  ASDF_LUA                                6
+  ASDF_JAVA                               6
+  ASDF_PERL                               6
+  ASDF_ERLANG                             6
+  ASDF_ELIXIR                             6
+  ASDF_POSTGRES                           6
+  ASDF_PHP                                6
+  ASDF_HASKELL                            6
+  ASDF_JULIA                              6
+  PYENV                                   6
+  GOENV                                   6
+  NODENV                                  6
+  NVM                                     6
+  NODEENV                                 6
+  NODE_VERSION                            6
+  GO_VERSION                              6
+  RUST_VERSION                            6
+  DOTNET_VERSION                          6
+  PHP_VERSION                             6
+  LARAVEL_VERSION                         6
+  JAVA_VERSION                            6
+  PACKAGE                                 6
+  RBENV                                   6
+  RVM                                     6
+  FVM                                     6
+  LUAENV                                  6
+  JENV                                    6
+  PLENV                                   6
+  PERLBREW                                6
+  PHPENV                                  6
+  SCALAENV                                6
+  HASKELL_STACK                           6
+  TERRAFORM_VERSION                       6
+
+  # active environments — worth noticing, so accent
+  VIRTUALENV                              4
+  ANACONDA                                4
+  NIX_SHELL                               4
+  CHEZMOI_SHELL                           4
+  TOOLBOX                                 4
+  KUBECONTEXT_DEFAULT                     4
+  KUBECONTEXT_TEST                        4
+  TERRAFORM_OTHER                         4
+  TERRAFORM_TEST                          4
+  AWS_EB_ENV                              4
+  AWS_TEST                                4
+  AZURE_OTHER                             4
+  AZURE_TEST                              4
+  GCLOUD                                  4
+  GOOGLE_APP_CRED_DEFAULT                 4
+  GOOGLE_APP_CRED_TEST                    4
+  NORDVPN                                 4
+  # a live AWS profile is a footgun; warm, not ambient
+  AWS_DEFAULT                             11
+
+  # nested shells
+  RANGER                                  12
+  YAZI                                    12
+  NNN                                     12
+  LF                                      12
+  XPLR                                    12
+  VIM_SHELL                               12
+  MIDNIGHT_COMMANDER                      12
+  PER_DIRECTORY_HISTORY_LOCAL             12
+  PER_DIRECTORY_HISTORY_GLOBAL            8
+
+  # meters: ambient normally, warm at warning, urgent only when critical
+  DISK_USAGE_NORMAL                       6
+  DISK_USAGE_WARNING                      11
+  DISK_USAGE_CRITICAL                     9
+  RAM                                     6
+  SWAP                                    6
+  LOAD_NORMAL                             6
+  LOAD_WARNING                            11
+  LOAD_CRITICAL                           9
+  CPU_ARCH                                6
+  TODO                                    6
+  TIMEWARRIOR                             6
+  TASKWARRIOR                             6
+  TIME                                    8
+
+  # identity: root is a genuine alert, remote is a caution
+  CONTEXT                                 4
+  CONTEXT_ROOT                            9
+  'CONTEXT_{REMOTE,REMOTE_SUDO}'          11
+
+  # network
+  IP                                      6
+  PUBLIC_IP                               8
+  VPN_IP                                  4
+  WIFI                                    4
+  PROXY                                   11
+
+  BATTERY_LOW                             9
+  'BATTERY_{CHARGING,CHARGED}'            4
+  BATTERY_DISCONNECTED                    8
+
+  EXAMPLE                                 6
+)
+
+# Icon colors that are set independently of their segment's foreground.
+local -A icon_colors=(
+  VCS          4
+  VCS_LOADING  8
+)
+
+local file
+for file in $files; do
+  [[ -f $file ]] || { print -u2 "p10k-solitude-colors: no such file: $file"; return 1; }
+  # ~/.p10k.zsh is a symlink into the cygnus-ubuntu repo. sed -i and mv would
+  # replace the link with a plain file, so edit the file it points at.
+  file=${file:A}
+
+  local -a args=()
+  local var val esc
+  # Brace groups are literal text in the config, so they must reach sed's ERE
+  # escaped. Held in variables because '\{' inline would close the expansion.
+  local ob='\{' cb='\}'
+
+  for var val in ${(kv)colors}; do
+    esc=${var//\{/$ob}
+    esc=${esc//\}/$cb}
+    args+=(-e "s|^([[:space:]]*(#[[:space:]]*)?typeset -g POWERLEVEL9K_${esc}_FOREGROUND)=[^[:space:]]*|\1=${val}|")
+  done
+  for var val in ${(kv)icon_colors}; do
+    args+=(-e "s|^([[:space:]]*(#[[:space:]]*)?typeset -g POWERLEVEL9K_${var}_VISUAL_IDENTIFIER_COLOR)=[^[:space:]]*|\1=${val}|")
+  done
+
+  # my_git_formatter hardcodes its colors as prompt escapes inside the
+  # function, so they can't be reached by a POWERLEVEL9K_* override.
+  args+=(
+    -e "s|(local[[:space:]]+meta=)'%f'[[:space:]]*(#.*)?\$|\1'%F{8}'   # muted      -> #4b4e55|"
+    -e "s|(local[[:space:]]+clean=)'%76F'[[:space:]]*(#.*)?\$|\1'%F{7}'   # foreground -> #cacccc|"
+    -e "s|(local[[:space:]]+modified=)'%178F'[[:space:]]*(#.*)?\$|\1'%F{11}'  # warm       -> #c9c2b4|"
+    -e "s|(local[[:space:]]+untracked=)'%39F'[[:space:]]*(#.*)?\$|\1'%F{4}'   # accent     -> #798186|"
+    -e "s|(local[[:space:]]+conflicted=)'%196F'[[:space:]]*(#.*)?\$|\1'%F{9}'   # urgent     -> #de6145|"
+    -e "s|(local[[:space:]]+[a-z]+=)'%244F'[[:space:]]*(#.*)?\$|\1'%F{8}'   # muted      -> #4b4e55|"
+  )
+
+  sed -E -i "${args[@]}" $file
+
+  # Global fallback: any segment this script doesn't name explicitly still
+  # resolves through POWERLEVEL9K_FOREGROUND rather than p10k's own default.
+  if ! grep -qE '^[[:space:]]*typeset -g POWERLEVEL9K_FOREGROUND=' $file; then
+    local tmp=${file}.solitude.$$
+    awk '
+      { print }
+      !done && /^[[:space:]]*typeset -g POWERLEVEL9K_BACKGROUND=/ {
+        print ""
+        print "  # Solitude: fallback foreground for every segment without an explicit color."
+        print "  # Keeps p10k'"'"'s bright 256-color defaults from leaking through when a new"
+        print "  # segment is enabled. The palette is in dotfiles/ghostty/config."
+        print "  typeset -g POWERLEVEL9K_FOREGROUND=6"
+        done = 1
+      }
+    ' $file > $tmp && mv $tmp $file
+  fi
+
+  print "p10k-solitude-colors: repainted $file"
+done
+
+# Instant prompt paints from a cached dump, so it would show the old colors for
+# the first frame of the next shell. Drop both caches; p10k rebuilds them.
+local cache=${XDG_CACHE_HOME:-$HOME/.cache}
+rm -f $cache/p10k-{instant-prompt,dump}-${USER}.zsh(|.zwc)(N)

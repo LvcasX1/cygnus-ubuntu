@@ -32,6 +32,12 @@ fi
 # Oh-my-zsh custom plugins directory
 ZSH_CUSTOM="${ZSH_CUSTOM:-$HOME/.oh-my-zsh/custom}"
 
+# Install Powerlevel10k (the prompt theme zshrc and p10k.zsh expect)
+if [[ ! -d "$ZSH_CUSTOM/themes/powerlevel10k" ]]; then
+    print_info "Installing Powerlevel10k..."
+    git clone --depth=1 https://github.com/romkatv/powerlevel10k.git "$ZSH_CUSTOM/themes/powerlevel10k"
+fi
+
 # Install zsh-syntax-highlighting
 if [[ ! -d "$ZSH_CUSTOM/plugins/zsh-syntax-highlighting" ]]; then
     print_info "Installing zsh-syntax-highlighting..."
