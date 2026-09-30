@@ -1,327 +1,275 @@
-/* Omarchy-style notifications */
+/*
+ * Solitude notifications — ported from hypr-setup's desktop/dunst/dunstrc.
+ *
+ * A notification is the same species of surface as one of the bar's dropdown
+ * panels, so it is built from the same tokens: 380 wide, radius 10, the
+ * #101315 island fill at 96%, a 2px stroke, 14px gutters. Only `urgent`
+ * (#de6145) carries hue; low and normal separate on surface depth and stroke.
+ *
+ * swaync's stock sheet supplies the structure; everything below only changes
+ * what Solitude changes. Reload without restarting:  swaync-client -rs
+ */
 
-@define-color omarchy-bg rgba(40, 50, 80, 0.95);
-@define-color omarchy-bg-alt rgba(255, 255, 255, 0.1);
-@define-color omarchy-fg #ffffff;
-@define-color omarchy-selected rgba(122, 162, 247, 0.3);
-@define-color omarchy-border rgba(122, 162, 247, 0.5);
-@define-color omarchy-close #f7768e;
+@import url("file:///etc/xdg/swaync/style.css");
+
+:root {
+  --cc-bg: rgba(16, 19, 21, 0.96);
+  --noti-border-color: rgba(121, 129, 134, 0.93);   /* accent at the gradient's ee */
+  --noti-bg: 16, 19, 21;                            /* #101315 */
+  --noti-bg-alpha: 0.96;                            /* islandAlpha */
+  --noti-bg-darker: #0c0e10;
+  --noti-bg-hover: #343d41;                         /* selection */
+  --noti-bg-focus: rgba(52, 61, 65, 0.6);
+  --noti-close-bg: transparent;
+  --noti-close-bg-hover: #343d41;
+  --text-color: #cacccc;
+  --text-color-disabled: #4b4e55;
+  --bg-selected: #798186;
+  --notification-icon-size: 22px;                   /* the launcher's icon slot */
+  --notification-app-icon-size: 12px;
+  --notification-group-icon-size: 22px;
+  --border: 2px solid var(--noti-border-color);     /* Hyprland border_size */
+  --border-radius: 10px;                            /* islandRadius */
+  --notification-shadow: none;                      /* no shadows anywhere */
+  --font-size-body: 12px;
+  --font-size-summary: 12px;
+}
 
 * {
-    font-family: "JetBrains Mono Nerd Font";
-    font-weight: bold;
-    font-size: 1rem;
+  font-family: "JetBrainsMono Nerd Font";
 }
 
-.control-center .notification-row:focus,
-.control-center .notification-row:hover {
-    opacity: 1;
-    background: transparent;
-    border-radius: 10px;
+/* ------------------------------------------------------------ popups */
+
+/* gap_size 5 between slabs: they read as tiled windows, not a list. */
+.floating-notifications .notification-row .notification-background {
+  padding: 0 0 5px 0;
 }
 
-.notification-row {
-    outline: none;
-    background: transparent;
+.floating-notifications .notification {
+  box-shadow: none;
 }
 
-.notification {
-    background: @omarchy-bg;
-    padding: 10px 14px;
-    border-radius: 10px;
-    border: 2px solid @omarchy-border;
-    color: @omarchy-fg;
+/* offset (10, 10) from dunstrc: gaps_out on both axes, so the stack's corner
+   lands on a tiled window's. The bar's exclusive zone already clears the strip. */
+.floating-notifications {
+  margin: 10px 10px 0 0;
 }
 
-.notification-content {
-    background: transparent;
-    padding: 0;
-    margin: 0;
+.notification-row .notification-background .notification {
+  padding: 8px 10px;
+  box-shadow: none;
 }
 
-.notification-default-action {
-    margin: 0;
-    padding: 0;
-    border-radius: 0;
-    background: transparent;
-    border: none;
+.notification-row .notification-background .notification .notification-default-action,
+.notification-row .notification-background .notification .notification-default-action:hover {
+  background: transparent;
+  padding: 0;
 }
 
+/* Low: the secondary surface, `accent` text and a `muted` stroke. */
+.notification-row .notification-background .notification.low {
+  background: rgba(12, 14, 16, 0.96);
+  border-color: #4b4e55;
+}
+.notification-row .notification-background .notification.low .summary,
+.notification-row .notification-background .notification.low .body {
+  color: #798186;
+}
+
+/* Critical: same slab, same text — only the stroke changes. */
+.notification-row .notification-background .notification.critical {
+  border-color: #de6145;
+}
+
+/* Bold summary over plain body: PanelTitle over PanelLabel. */
+.notification-row .notification-background .notification .notification-default-action .notification-content .text-box .summary {
+  font-weight: bold;
+  color: #cacccc;
+}
+.notification-row .notification-background .notification .notification-default-action .notification-content .text-box .body {
+  font-weight: normal;
+  color: #cacccc;
+}
+.notification-row .notification-background .notification .notification-default-action .notification-content .text-box .time {
+  font-weight: normal;
+  color: #4b4e55;
+  margin-right: 24px;
+}
+
+/* The launcher row's 5px icon radius and 10px icon -> label spacing. */
+.notification-row .notification-background .notification .notification-default-action .notification-content .image {
+  border-radius: 5px;
+  margin-right: 10px;
+}
+.notification-row .notification-background .notification .notification-default-action .notification-content .body-image {
+  border-radius: 5px;
+}
+
+/* PanelSlider's trough: 4px, radius 2, selection behind, foreground in front. */
+.notification-row .notification-background .notification .notification-default-action .notification-content progressbar,
+.notification-row .notification-background .notification .notification-default-action .notification-content progressbar trough {
+  min-height: 4px;
+  border-radius: 2px;
+  background: #343d41;
+}
+.notification-row .notification-background .notification .notification-default-action .notification-content progressbar progress {
+  min-height: 4px;
+  border-radius: 2px;
+  background: #cacccc;
+}
+
+/* Action buttons as PanelChip: 1px selection stroke, accent on hover. */
+.notification-row .notification-background .notification .notification-action > button {
+  background: transparent;
+  color: #798186;
+  border: 1px solid #343d41;
+  border-radius: 5px;
+  margin: 4px 2px 0 2px;
+}
+.notification-row .notification-background .notification .notification-action > button:hover {
+  background: #343d41;
+  color: #cacccc;
+  border-color: #798186;
+}
+
+/* PanelActionButton: transparent until hovered. */
 .close-button {
-    background: @omarchy-close;
-    color: @omarchy-bg;
-    text-shadow: none;
-    padding: 0;
-    border-radius: 10px;
-    margin-top: 0;
-    margin-right: 0;
+  color: #798186;
+  min-width: 20px;
+  min-height: 20px;
+  margin-top: 6px;
+  margin-right: 6px;
 }
-
 .close-button:hover {
-    box-shadow: none;
-    background: @omarchy-close;
-    transition: all .15s ease-in-out;
-    border: none;
-}
-
-.notification-action {
-    border: none;
-    border-radius: 10px;
-    background: transparent;
-}
-
-.notification-default-action:hover,
-.notification-action:hover {
-    color: @omarchy-fg;
-    background: transparent;
-}
-
-.notification-default-action:not(:only-child) {
-    border-radius: 0;
-}
-
-.notification-action:first-child {
-    border-radius: 10px;
-    background: transparent;
-}
-
-.notification-action:last-child {
-    border-radius: 10px;
-    background: transparent;
-}
-
-.inline-reply {
-    margin-top: 8px;
+  color: #de6145;
 }
 
 .inline-reply-entry {
-    background: @omarchy-bg;
-    color: @omarchy-fg;
-    caret-color: @omarchy-fg;
-    border: 1px solid @omarchy-border;
-    border-radius: 10px;
+  background: rgba(0, 0, 0, 0.25);
+  color: #cacccc;
+  caret-color: #cacccc;
+  border: 1px solid #343d41;
+  border-radius: 5px;
 }
 
-.inline-reply-button {
-    font-size: 0.5rem;
-    margin-left: 4px;
-    background: @omarchy-bg;
-    border: 1px solid @omarchy-border;
-    border-radius: 10px;
-    color: @omarchy-fg;
-}
-
-.inline-reply-button:disabled {
-    background: initial;
-    color: @omarchy-fg;
-    border: 1px solid transparent;
-}
-
-.inline-reply-button:hover {
-    background: @omarchy-selected;
-}
-
-.body-image {
-    margin-top: 6px;
-    color: @omarchy-fg;
-    border-radius: 10px;
-}
-
-.summary {
-    font-size: 1rem;
-    font-weight: bold;
-    background: transparent;
-    color: @omarchy-fg;
-    text-shadow: none;
-}
-
-.time {
-    font-size: 1rem;
-    font-weight: bold;
-    background: transparent;
-    color: @omarchy-fg;
-    text-shadow: none;
-    margin-right: 18px;
-}
-
-.body {
-    font-size: 1rem;
-    font-weight: bold;
-    background: transparent;
-    color: @omarchy-fg;
-    text-shadow: none;
-}
+/* ---------------------------------------------------- control center */
 
 .control-center {
-    background: @omarchy-bg;
-    border: 2px solid @omarchy-border;
-    color: @omarchy-fg;
-    border-radius: 10px;
+  background: rgba(16, 19, 21, 0.96);
+  border: 2px solid rgba(121, 129, 134, 0.93);
+  border-radius: 10px;
+  box-shadow: none;
+  padding: 6px;
 }
 
-.control-center-list {
-    background: transparent;
+.control-center .control-center-list {
+  background: transparent;
 }
 
-.control-center-list-placeholder {
-    opacity: 0.5;
+.control-center .control-center-list .notification {
+  box-shadow: none;
 }
 
-.floating-notifications {
-    background: transparent;
+.control-center .control-center-list-placeholder {
+  color: #4b4e55;
 }
 
 .blank-window {
-    background: alpha(black, 0.1);
+  background: transparent;
 }
 
-.widget-title {
-    color: @omarchy-fg;
-    background: @omarchy-bg-alt;
-    padding: 3px 6px;
-    margin: 5px;
-    font-size: 1rem;
-    border-radius: 10px;
+/* Section headings as PanelSectionHeader: dim, bold, letter-spaced. */
+.widget-title > label {
+  font-size: 10px;
+  font-weight: bold;
+  letter-spacing: 1.2px;
+  color: #8f9191;
+}
+.widget-title > button,
+.widget-inhibitors > button {
+  background: transparent;
+  color: #798186;
+  border: 1px solid #343d41;
+  border-radius: 5px;
+  box-shadow: none;
+}
+.widget-title > button:hover,
+.widget-inhibitors > button:hover {
+  background: #343d41;
+  color: #de6145;
+  border-color: #de6145;
 }
 
-.widget-title>button {
-    font-size: 0.75rem;
-    color: @omarchy-fg;
-    border-radius: 10px;
-    background: transparent;
-    border: 0.5px solid @omarchy-border;
+/* Do Not Disturb as the panels' ToggleSwitch. */
+.widget-dnd label {
+  color: #cacccc;
+}
+.widget-dnd switch {
+  background: transparent;
+  border: 1px solid #343d41;
+  border-radius: 999px;
+}
+.widget-dnd switch:checked {
+  background: #343d41;
+  border-color: #798186;
+}
+.widget-dnd switch slider {
+  background: #72757a;
+  border-radius: 999px;
+  box-shadow: none;
+}
+.widget-dnd switch:checked slider {
+  background: #cacccc;
 }
 
-/* clear button */
-.widget-title>button:hover {
-    background: @omarchy-fg;
-    color: @omarchy-close;
+.widget-buttons-grid flowboxchild > button {
+  background: transparent;
+  color: #cacccc;
+  border: 1px solid #343d41;
+  border-radius: 5px;
+  box-shadow: none;
+}
+.widget-buttons-grid flowboxchild > button:hover,
+.widget-buttons-grid flowboxchild > button.toggle:checked {
+  background: #343d41;
+  border-color: #798186;
 }
 
-.widget-dnd {
-    background: @omarchy-bg-alt;
-    padding: 3px 6px;
-    margin: 5px;
-    border-radius: 10px;
-    font-size: 0.5rem;
-    color: @omarchy-border;
+.widget-mpris .widget-mpris-player {
+  background: #0c0e10;
+  border: 1px solid #343d41;
+  border-radius: 10px;
+  box-shadow: none;
+}
+.widget-mpris .widget-mpris-player .mpris-overlay .widget-mpris-title {
+  font-weight: bold;
+  color: #cacccc;
+}
+.widget-mpris .widget-mpris-player .mpris-overlay .widget-mpris-subtitle {
+  color: #798186;
 }
 
-.widget-dnd>switch {
-    border-radius: 10px;
-    border: 1px solid @omarchy-border;
-    background: @omarchy-border;
+.widget-slider label,
+.widget-volume row image {
+  color: #798186;
 }
-
-.widget-dnd>switch:checked {
-    background: @omarchy-close;
-    border: 1px solid @omarchy-close;
+.widget-volume scale trough,
+.widget-backlight scale trough {
+  min-height: 4px;
+  border-radius: 2px;
+  background: #343d41;
 }
-
-.widget-dnd>switch slider {
-    background: @omarchy-bg;
-    border-radius: 10px;
+.widget-volume scale highlight,
+.widget-backlight scale highlight {
+  border-radius: 2px;
+  background: #cacccc;
 }
-
-.widget-dnd>switch:checked slider {
-    background: @omarchy-bg;
-    border-radius: 10px;
-}
-
-.widget-label {
-    margin: 5px;
-}
-
-.widget-label>label {
-    font-size: 1rem;
-    color: @omarchy-fg;
-}
-
-.widget-mpris {
-    color: @omarchy-fg;
-    background: @omarchy-bg;
-    padding: 3px 6px;
-    margin: 5px;
-    border-radius: 10px;
-}
-
-.widget-mpris > box > button {
-    border-radius: 10px;
-}
-
-.widget-mpris-player {
-    padding: 3px 6px;
-    margin: 5px;
-}
-
-.widget-mpris-title {
-    font-weight: 100;
-    font-size: 1rem;
-}
-
-.widget-mpris-subtitle {
-    font-size: 0.75rem;
-}
-
-.widget-buttons-grid {
-    font-size: large;
-    color: @omarchy-border;
-    padding: 2px;
-    margin: 5px;
-    border-radius: 10px;
-    background: @omarchy-bg-alt;
-}
-
-.widget-buttons-grid>flowbox>flowboxchild>button {
-    margin: 1px;
-    background: @omarchy-bg;
-    border-radius: 10px;
-    color: @omarchy-fg;
-}
-
-/* individual buttons */
-.widget-buttons-grid>flowbox>flowboxchild>button:hover {
-    background: @omarchy-fg;
-    color: @omarchy-bg;
-}
-
-.widget-menubar>box>.menu-button-bar>button {
-    border: none;
-    background: transparent;
-}
-
-.topbar-buttons>button {
-    border: none;
-    background: transparent;
-}
-
-.widget-volume {
-    background: @omarchy-bg-alt;
-    padding: 2px;
-    margin: 10px 10px 5px 10px;
-    border-radius: 10px;
-    font-size: x-large;
-    color: @omarchy-fg;
-}
-
-.widget-volume>box>button {
-    background: @omarchy-border;
-    border: none;
-}
-
-.per-app-volume {
-    background-color: @omarchy-bg;
-    padding: 4px 8px 8px;
-    margin: 0 8px 8px;
-    border-radius: 10px;
-    color: @omarchy-fg;
-}
-
-.widget-backlight {
-    background: @omarchy-bg-alt;
-    padding: 5px;
-    margin: 10px 10px 5px 10px;
-    border-radius: 10px;
-    font-size: x-large;
-    color: @omarchy-fg;
+.widget-volume scale slider,
+.widget-backlight scale slider {
+  min-width: 0;
+  min-height: 0;
+  background: transparent;
+  box-shadow: none;
+  border: none;
 }
