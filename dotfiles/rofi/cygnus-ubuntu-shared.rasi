@@ -1,17 +1,29 @@
-/* Cygnus-Ubuntu shared color palette */
-/* Matching Waybar Tokyo Night theme */
+/* Cygnus-Ubuntu shared rofi theme — Solitude.
+ *
+ * Rofi only draws the menus the quickshell launcher does not cover (emoji,
+ * calculator, clipboard, the Cygnus menu, ...), so it borrows the launcher's
+ * tokens from shell.qml: the #101315 island fill at 96%, radius 10, 14px
+ * gutters, `selection` behind the current row. Rofi has no gradient border,
+ * so the stroke takes the gradient's start colour flat, as dunst does.
+ * Every menu imports this file, so it is the only place colours live.
+ */
 
 * {
-    /* Tokyo Night colors matching waybar */
-    cygnus-bg: rgba(26, 27, 38, 0.85);
-    cygnus-bg-alt: rgba(41, 46, 66, 0.9);
-    cygnus-fg: #c0caf5;
-    cygnus-fg-dark: #a9b1d6;
-    cygnus-blue: #7aa2f7;
-    cygnus-selected: rgba(122, 162, 247, 0.3);
-    cygnus-border: rgba(122, 162, 247, 0.3);
-    selected-normal-background: rgba(122, 162, 247, 0.3);
-    selected-normal-foreground: #c0caf5;
+    sol-bg:        rgba(16, 19, 21, 96%);    /* background at islandAlpha */
+    sol-bg-alt:    rgba(0, 0, 0, 25%);       /* input well, as the panels' fields */
+    sol-fg:        #cacccc;                  /* foreground */
+    sol-accent:    #798186;                  /* accent */
+    sol-muted:     #4b4e55;                  /* muted */
+    sol-selection: #343d41;                  /* selection */
+    sol-urgent:    #de6145;                  /* the only hue */
+    sol-border:    rgba(121, 129, 134, 93%); /* borderStart, #ee798186 */
+
+    selected-normal-background: @sol-selection;
+    selected-normal-foreground: @sol-fg;
+    background-color: transparent;
+    text-color: @sol-fg;
+    separatorcolor: transparent;
+    border-color: @sol-border;
 }
 
 configuration {
@@ -21,14 +33,16 @@ configuration {
 
 window {
     transparency: "real";
-    background-color: @cygnus-bg;
-    border: 1px solid;
-    border-color: @cygnus-border;
-    border-radius: 12px;
+    background-color: @sol-bg;
+    border: 2px solid;
+    border-color: @sol-border;
+    border-radius: 10px;
+    padding: 14px;
 }
 
 mainbox {
     background-color: transparent;
+    spacing: 10px;
 }
 
 inputbar {
@@ -36,33 +50,62 @@ inputbar {
 }
 
 entry {
-    background-color: @cygnus-bg-alt;
-    text-color: @cygnus-fg;
-    padding: 10px 14px;
-    border-radius: 8px;
-    placeholder-color: @cygnus-fg-dark;
+    background-color: @sol-bg-alt;
+    text-color: @sol-fg;
+    padding: 8px 10px;
+    border: 1px solid;
+    border-color: @sol-selection;
+    border-radius: 5px;
+    placeholder-color: @sol-muted;
+}
+
+prompt {
+    text-color: @sol-accent;
 }
 
 listview {
     background-color: transparent;
+    /* rofi's built-in theme draws a dashed separator here */
+    border: 0px;
     dynamic: true;
+    spacing: 2px;
+    scrollbar: false;
+}
+
+scrollbar {
+    handle-color: @sol-selection;
+    handle-width: 4px;
+    border-radius: 2px;
 }
 
 element {
     background-color: transparent;
+    padding: 6px 8px;
+    border-radius: 5px;
 }
 
 element normal.normal,
 element alternate.normal {
     background-color: transparent;
-    text-color: @cygnus-fg;
+    text-color: @sol-fg;
+}
+
+element normal.urgent,
+element alternate.urgent,
+element selected.urgent {
+    text-color: @sol-urgent;
+}
+
+element normal.active,
+element alternate.active {
+    text-color: @sol-accent;
 }
 
 element selected.normal,
 element selected.active {
-    background-color: @cygnus-selected;
-    text-color: @cygnus-fg;
-    border-radius: 8px;
+    background-color: @sol-selection;
+    text-color: @sol-fg;
+    border-radius: 5px;
 }
 
 element-icon {
@@ -72,15 +115,15 @@ element-icon {
 element-text {
     background-color: transparent;
     text-color: inherit;
-    highlight: none;
+    highlight: bold;
     vertical-align: 0.5;
     horizontal-align: 0.0;
 }
 
 element-text selected {
     background-color: transparent;
-    text-color: @cygnus-fg;
-    highlight: none;
+    text-color: @sol-fg;
+    highlight: bold;
 }
 
 message {
@@ -88,20 +131,28 @@ message {
 }
 
 textbox {
-    background-color: @cygnus-bg-alt;
-    text-color: @cygnus-fg;
+    background-color: @sol-bg-alt;
+    text-color: @sol-accent;
+    padding: 6px 10px;
+    border-radius: 5px;
 }
 
 mode-switcher {
     background-color: transparent;
+    spacing: 6px;
 }
 
 button {
     background-color: transparent;
-    text-color: @cygnus-fg;
+    text-color: @sol-muted;
+    border: 1px solid;
+    border-color: @sol-selection;
+    border-radius: 5px;
+    padding: 4px 8px;
 }
 
 button selected {
-    background-color: @cygnus-selected;
-    text-color: @cygnus-fg;
+    background-color: @sol-selection;
+    text-color: @sol-fg;
+    border-color: @sol-accent;
 }

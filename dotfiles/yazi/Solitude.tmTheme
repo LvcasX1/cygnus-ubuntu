@@ -1,0 +1,187 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  Solitude for syntect — the code preview in yazi.
+
+  theme.toml next to this file names no colours at all, because every one it
+  needs is an ANSI slot the terminal already carries. syntect is the exception:
+  it takes a tmTheme and a tmTheme has nowhere to put a slot number, so this is
+  the one Solitude file that writes the ramp out in hex.
+
+  Every value below is a slot from the terminal block in the theme's README, and
+  the assignment follows the note under it: 9 (#de6145) is the only real hue in
+  the palette, so it appears exactly once here, on `invalid`. Everything else is
+  the slate ramp at a different lightness. Syntax comes out as texture rather
+  than colour, which is the point — keywords read as heavier, comments as
+  lighter, and nothing reads as red-means-string.
+-->
+<plist version="1.0">
+<dict>
+  <key>name</key>
+  <string>Solitude</string>
+  <key>uuid</key>
+  <string>7f3c1a54-2d8b-4e19-9c60-1b0a5f2ed344</string>
+  <key>colorSpaceName</key>
+  <string>sRGB</string>
+  <key>settings</key>
+  <array>
+
+    <dict>
+      <key>settings</key>
+      <dict>
+        <key>background</key>     <string>#101315</string>
+        <key>foreground</key>     <string>#cacccc</string>
+        <key>caret</key>          <string>#a5aeb4</string>
+        <key>lineHighlight</key>  <string>#1a1f22</string>
+        <key>selection</key>      <string>#343d41</string>
+        <key>selectionForeground</key> <string>#cacccc</string>
+        <key>invisibles</key>     <string>#4b4e55</string>
+        <key>gutter</key>         <string>#101315</string>
+        <key>gutterForeground</key> <string>#4b4e55</string>
+      </dict>
+    </dict>
+
+    <!-- slot 12 #5d6367: the dimmest thing that is still text. Comments are
+         the one part of a file you are allowed to skip. -->
+    <dict>
+      <key>scope</key><string>comment, punctuation.definition.comment</string>
+      <key>settings</key><dict>
+        <key>foreground</key><string>#5d6367</string>
+        <key>fontStyle</key><string>italic</string>
+      </dict>
+    </dict>
+
+    <!-- slot 4 #798186, the accent: the connective tissue of a line. Brackets,
+         operators and separators sit below the words they join. -->
+    <dict>
+      <key>scope</key><string>punctuation, meta.delimiter, meta.separator, keyword.operator</string>
+      <key>settings</key><dict><key>foreground</key><string>#798186</string></dict>
+    </dict>
+
+    <!-- slot 2 #9fa5a9: strings sit just under plain text, so a long literal
+         reads as a block without shouting. -->
+    <dict>
+      <key>scope</key><string>string, string.quoted, punctuation.definition.string</string>
+      <key>settings</key><dict><key>foreground</key><string>#9fa5a9</string></dict>
+    </dict>
+    <dict>
+      <key>scope</key><string>constant.character.escape, string.regexp</string>
+      <key>settings</key><dict><key>foreground</key><string>#c9c2b4</string></dict>
+    </dict>
+
+    <!-- slot 11 #c9c2b4, the one warm-leaning neutral in the ramp. Literals
+         are the only place a value is written down, and this is as close to
+         emphasis as the palette gets without reaching for hue. -->
+    <dict>
+      <key>scope</key><string>constant.numeric, constant.language, constant.other</string>
+      <key>settings</key><dict><key>foreground</key><string>#c9c2b4</string></dict>
+    </dict>
+
+    <!-- slot 3 #d9dbdc, the brightest slot, plus weight. Keywords are the
+         skeleton: what carries structure is what comes forward. -->
+    <dict>
+      <key>scope</key><string>keyword, storage, storage.type, storage.modifier</string>
+      <key>settings</key><dict>
+        <key>foreground</key><string>#d9dbdc</string>
+        <key>fontStyle</key><string>bold</string>
+      </dict>
+    </dict>
+
+    <!-- slot 15 #a5aeb4 — bright_foreground, the "cursors and selected text"
+         token. Names you defined, one step above the text around them. -->
+    <dict>
+      <key>scope</key><string>entity.name.function, support.function, meta.function-call</string>
+      <key>settings</key><dict><key>foreground</key><string>#a5aeb4</string></dict>
+    </dict>
+
+    <!-- slot 5 #aeaeae: types are structure too, but ambient — you read them
+         when you go looking, not on the way past. -->
+    <dict>
+      <key>scope</key><string>entity.name.type, entity.name.class, support.type, support.class, entity.other.inherited-class</string>
+      <key>settings</key><dict><key>foreground</key><string>#aeaeae</string></dict>
+    </dict>
+
+    <dict>
+      <key>scope</key><string>variable, variable.other, meta.definition.variable</string>
+      <key>settings</key><dict><key>foreground</key><string>#cacccc</string></dict>
+    </dict>
+    <dict>
+      <key>scope</key><string>variable.parameter, variable.language</string>
+      <key>settings</key><dict><key>foreground</key><string>#9fa5a9</string></dict>
+    </dict>
+
+    <!-- Markup and tags reuse the keyword/string split, so an HTML file and a
+         source file have the same texture. -->
+    <dict>
+      <key>scope</key><string>entity.name.tag, punctuation.definition.tag</string>
+      <key>settings</key><dict>
+        <key>foreground</key><string>#d9dbdc</string>
+        <key>fontStyle</key><string>bold</string>
+      </dict>
+    </dict>
+    <dict>
+      <key>scope</key><string>entity.other.attribute-name, support.type.property-name</string>
+      <key>settings</key><dict><key>foreground</key><string>#9fa5a9</string></dict>
+    </dict>
+    <dict>
+      <key>scope</key><string>markup.heading, markup.bold</string>
+      <key>settings</key><dict>
+        <key>foreground</key><string>#d9dbdc</string>
+        <key>fontStyle</key><string>bold</string>
+      </dict>
+    </dict>
+    <dict>
+      <key>scope</key><string>markup.italic</string>
+      <key>settings</key><dict>
+        <key>foreground</key><string>#cacccc</string>
+        <key>fontStyle</key><string>italic</string>
+      </dict>
+    </dict>
+    <dict>
+      <key>scope</key><string>markup.underline.link, string.other.link</string>
+      <key>settings</key><dict>
+        <key>foreground</key><string>#a5aeb4</string>
+        <key>fontStyle</key><string>underline</string>
+      </dict>
+    </dict>
+    <dict>
+      <key>scope</key><string>markup.raw, markup.inline.raw</string>
+      <key>settings</key><dict><key>foreground</key><string>#9fa5a9</string></dict>
+    </dict>
+
+    <!-- A diff is the one place lightness alone is not enough: added and
+         removed have to be told apart at a glance, and they are opposites
+         rather than a ramp. Removed takes the warm slot; added stays slate. -->
+    <dict>
+      <key>scope</key><string>markup.inserted, meta.diff.header.to-file</string>
+      <key>settings</key><dict><key>foreground</key><string>#9fa5a9</string></dict>
+    </dict>
+    <dict>
+      <key>scope</key><string>markup.deleted, meta.diff.header.from-file</string>
+      <key>settings</key><dict><key>foreground</key><string>#de6145</string></dict>
+    </dict>
+    <dict>
+      <key>scope</key><string>meta.diff.range, meta.diff.header</string>
+      <key>settings</key><dict><key>foreground</key><string>#798186</string></dict>
+    </dict>
+
+    <!-- slot 9 #de6145, `urgent`. The only hue in the file, spent on the only
+         thing in a buffer that is unambiguously wrong. -->
+    <dict>
+      <key>scope</key><string>invalid, invalid.illegal</string>
+      <key>settings</key><dict>
+        <key>foreground</key><string>#101315</string>
+        <key>background</key><string>#de6145</string>
+      </dict>
+    </dict>
+    <dict>
+      <key>scope</key><string>invalid.deprecated</string>
+      <key>settings</key><dict>
+        <key>foreground</key><string>#de6145</string>
+        <key>fontStyle</key><string>italic</string>
+      </dict>
+    </dict>
+
+  </array>
+</dict>
+</plist>

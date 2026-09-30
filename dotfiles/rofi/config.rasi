@@ -3,7 +3,7 @@
 configuration {
     modi: "drun,run,window,filebrowser";
     show-icons: true;
-    icon-theme: "Papirus";
+    icon-theme: "Yaru-sage-dark";
     font: "JetBrainsMono Nerd Font 11";
     drun-display-format: "{name}";
     hover-select: true;

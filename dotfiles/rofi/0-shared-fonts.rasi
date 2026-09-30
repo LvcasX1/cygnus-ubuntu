@@ -1,16 +1,10 @@
-/* ---- 💫 https://github.com/JaKooLit 💫 ---- */
-/* Ja KooLit - Global rofi fonts */
+/* Global rofi fonts — Solitude uses JetBrainsMono Nerd Font Regular at the
+   bar's size everywhere; weight comes from bold summaries, not SemiBold text. */
 
-/* This is where you can change fonts and sizes */
-
-
-/*****-- Fonts Size and Font Size -----*****/
 configuration {
-  font: "JetBrainsMono Nerd Font SemiBold 15";
+  font: "JetBrainsMono Nerd Font 11";
 }
 
-
-/*****-- Elements Font Size -----*****/
 element-text {
-  font: "JetBrainsMono Nerd Font SemiBold 13";
+  font: "JetBrainsMono Nerd Font 10";
 }

@@ -1,0 +1,246 @@
+#:schema https://yazi-rs.github.io/schemas/theme.json
+#
+# Solitude for yazi.
+#
+# This file names no colours, for the same reason tmux.conf does not: yazi's
+# preset theme is written in ANSI slots, the terminal already carries Solitude's
+# sixteen, and a file full of hex would be a second copy of the palette that
+# drifts. Set the terminal from the theme's Terminal block and this matches, on
+# any terminal, with nothing further to configure.
+#
+# What it does change is *which* slot each thing takes. The preset was written
+# for a palette where hue is the signal — images yellow, archives red, audio
+# magenta. Solitude has no hue to spend: fourteen of its sixteen slots are the
+# same slate at different lightness, and the two that are not (`red` is slate
+# too; only `lightred` is warm) are reserved. Under that palette the preset
+# collapses into fourteen shades of the same grey with no order to them. So
+# every role below is reassigned to a slot chosen for its *lightness*, and the
+# ramp is the signal instead.
+#
+#   slot            hex       role in the palette
+#   black      0    #101315   background
+#   red        1    #565d60
+#   green      2    #9fa5a9
+#   yellow     3    #d9dbdc   the brightest slot
+#   blue       4    #798186   accent
+#   magenta    5    #aeaeae
+#   cyan       6    #707070
+#   gray       7    #cacccc   foreground
+#   darkgray   8    #4b4e55   muted
+#   lightred   9    #de6145   urgent — the one warm colour, spent sparingly
+#   lightgreen 10   #343d41   selection
+#   lightyellow 11  #c9c2b4
+#   lightblue  12   #5d6367
+#   lightmagenta 13 #9a9a9a
+#   lightcyan  14   #707070
+#   white      15   #a5aeb4   bright_foreground
+#
+# (yazi renders through ratatui, where `gray` is slot 7 and `white` is slot 15 —
+# not the other way round. Getting that pair backwards is how a theme ends up
+# one step too bright everywhere.)
+#
+# Code previews are the one thing that cannot be done in slots, because syntect
+# takes a tmTheme and a tmTheme has nowhere to put a slot number. That file sits
+# next to this one and writes the same ramp out in hex.
+#
+# Two things about how yazi loads this file, both of which cost an hour if you
+# do not know them:
+#
+#   `syntect_theme` must be an ABSOLUTE path. yazi does not expand `~`, and it
+#   does not warn — a relative path fails to deserialize, the whole of this file
+#   is discarded, and yazi comes up looking exactly like the preset. That line
+#   below is the one thing here you have to edit for your own $HOME.
+#
+#   The merge happens in `build_flavor()`, which yazi only reaches after asking
+#   the terminal whether it is light or dark. tmux swallows that query, so this
+#   file appears to do nothing when yazi runs inside tmux and works when it runs
+#   in the terminal directly. Test it in Alacritty, not in a pane.
+
+[mgr]
+# The path header is a heading, so it takes the accent and the weight the bar's
+# PanelTitle does. The preset's `cyan` is slot 6 — dimmer than body text, which
+# is backwards for the one line that says where you are.
+cwd = { fg = "blue", bold = true }
+
+# Find
+find_keyword  = { fg = "yellow", bold = true, underline = true }
+find_position = { fg = "blue", bg = "reset", italic = true }
+
+# Symlink
+symlink_target = { fg = "darkgray", italic = true }
+
+# Marker. Four states down the left edge, and only one of them destroys
+# anything, so only one of them is warm.
+marker_copied   = { fg = "green",    bg = "green" }
+marker_cut      = { fg = "lightred", bg = "lightred" }
+marker_marked   = { fg = "gray",     bg = "gray" }
+marker_selected = { fg = "blue",     bg = "blue" }
+marker_symbol   = "│"
+
+# Count badges: dark ink on the slab, never light text on a mid-slate fill —
+# the same rule that puts #101315 on the accent everywhere else in the theme.
+count_copied   = { fg = "black", bg = "green" }
+count_cut      = { fg = "black", bg = "lightred" }
+count_selected = { fg = "black", bg = "blue" }
+
+# Border. The preset's `gray` is the foreground: a divider drawn in the same
+# colour as the text it separates. `muted` is the token for a line you are not
+# meant to read, and the desktop uses it for exactly this.
+border_symbol = "│"
+border_style  = { fg = "darkgray" }
+
+# Highlighting
+syntect_theme = "@HOME@/.config/yazi/Solitude.tmTheme"
+
+[tabs]
+# Active is the loud one — dark ink on the accent. Inactive borrows the
+# launcher's inactive row: accent text on the selection fill.
+active   = { fg = "black", bg = "blue", bold = true }
+inactive = { fg = "blue",  bg = "lightgreen" }
+
+sep_inner = { open = "", close = "" }
+sep_outer = { open = "", close = "" }
+
+[mode]
+# Three modes, and lightness carries them: normal on the accent, select a step
+# brighter, unset warm. Unset is the one that takes things out of a selection,
+# which is the only one of the three you can regret.
+normal_main = { fg = "black", bg = "blue",     bold = true }
+normal_alt  = { fg = "blue",  bg = "lightgreen" }
+
+select_main = { fg = "black", bg = "white",    bold = true }
+select_alt  = { fg = "white", bg = "lightgreen" }
+
+unset_main  = { fg = "black", bg = "lightred", bold = true }
+unset_alt   = { fg = "lightred", bg = "lightgreen" }
+
+[indicator]
+# The hovered row keeps the preset's reverse, and `padding` keeps the preset's
+# two Nerd Font half-circles — U+E0B6 and U+E0B4 — which is what rounds the ends
+# of the highlight. They read as empty strings in most editors and in `cat`; if
+# this file ever comes back through a copy-paste that eats them, the highlight
+# goes square and this is why.
+parent  = { reversed = true }
+current = { reversed = true }
+preview = { underline = true }
+padding = { open = "", close = "" }
+
+[status]
+overall   = {}
+sep_left  = { open = "", close = "" }
+sep_right = { open = "", close = "" }
+
+# Permissions are dim chrome that happens to be four fields, so they climb the
+# ramp rather than pick four hues out of it.
+perm_sep   = { fg = "darkgray" }
+perm_type  = { fg = "blue" }
+perm_read  = { fg = "green" }
+perm_write = { fg = "yellow" }
+perm_exec  = { fg = "magenta" }
+
+# Progress. Foreground on selection is the bar's own slider — PanelSlider's
+# trough and fill, and the OSD HUD's — so a copy in yazi and a volume change on
+# the desktop are drawn from the same two tokens.
+progress_label  = { bold = true }
+progress_normal = { fg = "gray",  bg = "lightgreen" }
+progress_error  = { fg = "black", bg = "lightred" }
+
+[which]
+border          = { fg = "blue" }
+cols            = 3
+mask            = {}
+cand            = { fg = "gray" }
+rest            = { fg = "darkgray" }
+desc            = { fg = "blue" }
+separator       = "  "
+separator_style = { fg = "darkgray" }
+
+[confirm]
+border     = { fg = "blue" }
+title      = { fg = "blue", bold = true }
+body       = {}
+list       = { fg = "blue" }
+btn_yes    = { reversed = true, bold = true }
+btn_no     = {}
+btn_labels = [ "  [Y]es  ", "  (N)o  " ]
+
+[spot]
+border = { fg = "blue" }
+title  = { fg = "blue", bold = true }
+
+tbl_col  = { fg = "blue" }
+tbl_cell = { fg = "yellow", reversed = true }
+
+[notify]
+# The same three levels as the desktop's notifications, taking the same three
+# colours dunst does: low on the accent, normal bright, critical warm.
+title_info  = { fg = "blue" }
+title_warn  = { fg = "yellow" }
+title_error = { fg = "lightred" }
+
+icon_info  = ""
+icon_warn  = ""
+icon_error = ""
+
+[pick]
+border   = { fg = "blue" }
+active   = { fg = "yellow", bold = true }
+inactive = {}
+
+[input]
+border   = { fg = "blue" }
+title    = { fg = "blue" }
+value    = {}
+selected = { reversed = true }
+
+[cmp]
+border   = { fg = "blue" }
+active   = { reversed = true }
+inactive = {}
+
+icon_file    = ""
+icon_folder  = ""
+icon_command = ""
+
+[tasks]
+border  = { fg = "blue" }
+title   = { fg = "blue", bold = true }
+hovered = { fg = "yellow", bold = true }
+
+[help]
+border  = { fg = "blue" }
+chord   = { fg = "blue" }
+action  = {}
+hovered = { reversed = true, bold = true }
+
+[filetype]
+# The listing is where losing hue costs the most: the preset tells eight kinds
+# of file apart by colour alone, and in this palette all eight land on the same
+# grey. Lightness has to do the whole job instead, so the ramp is ordered by how
+# much a file is likely to be the one you came for — directories brightest,
+# through executables and media, down to the inert and the absent.
+#
+# The two exceptions are the two failures. A broken symlink and a dummy entry
+# are not a kind of file, they are a file that is wrong, and they get the warm
+# slot as a filled block — the only inversion in the listing, and unmissable
+# because it is the only one.
+rules = [
+	# Image
+	{ mime = "**/image/*", fg = "magenta" },
+	# Media
+	{ mime = "**/{audio,video}/*", fg = "lightmagenta" },
+	# Archive
+	{ mime = "**/application/{zip,rar,7z*,tar,gzip,xz,zstd,bzip*,lzma,compress,archive,cpio,arj,xar,ms-cab*}", fg = "lightblue" },
+	# Document
+	{ mime = "**/application/{pdf,doc,rtf}", fg = "cyan" },
+	# Virtual file system
+	{ mime = "vfs/{absent,stale}", fg = "darkgray" },
+	# Special file
+	{ url = "*", is = "orphan", fg = "black", bg = "lightred" },
+	{ url = "*", is = "exec"  , fg = "green" },
+	# Dummy file
+	{ url = "*",  is = "dummy", fg = "black", bg = "lightred" },
+	{ url = "*/", is = "dummy", fg = "black", bg = "lightred" },
+	# Fallback — directories, the brightest slot plus weight.
+	{ url = "*/", fg = "yellow", bold = true }
+]
