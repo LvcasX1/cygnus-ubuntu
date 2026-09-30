@@ -66,8 +66,8 @@ color-scheme='prefer-dark'
 cursor-size=24
 cursor-theme='default'
 enable-animations=true
-gtk-theme='Flat-Remix-GTK-Blue-Dark'
-icon-theme='Flat-Remix-Blue-Dark'
+gtk-theme='Adwaita-dark'
+icon-theme='Yaru-sage-dark'
 monospace-font-name='CaskaydiaMono Nerd Font 10'
 
 [org/gnome/desktop/notifications]
