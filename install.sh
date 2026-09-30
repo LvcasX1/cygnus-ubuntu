@@ -179,15 +179,17 @@ setup_wallpapers() {
     mkdir -p "$wallpaper_dest"
 
     if [[ -d "$wallpaper_src" ]]; then
-        cp -n "$wallpaper_src"/*.png "$wallpaper_dest/" 2>/dev/null || true
+        cp -n "$wallpaper_src"/*.{png,jpg} "$wallpaper_dest/" 2>/dev/null || true
         print_success "Wallpapers copied to $wallpaper_dest"
 
-        # Set default wallpaper
-        local default_wallpaper="$wallpaper_dest/tokyonight_original.png"
-        if [[ -f "$default_wallpaper" ]]; then
-            mkdir -p "$HOME/.config/cygnus-ubuntu/current"
-            cp "$default_wallpaper" "$HOME/.config/cygnus-ubuntu/current/background"
-            print_success "Default wallpaper set to tokyonight_original.png"
+        # Set default wallpaper (a link, so the quickshell picker can repoint it)
+        local default_wallpaper="$wallpaper_dest/1-on-pole.jpg"
+        local current_dir="$HOME/.config/cygnus-ubuntu/current"
+        if [[ -f "$default_wallpaper" ]] && [[ ! -e "$current_dir/background" ]]; then
+            mkdir -p "$current_dir"
+            ln -sfn "$default_wallpaper" "$current_dir/background"
+            printf '$lock_wallpaper = %s\n' "$default_wallpaper" > "$current_dir/wallpaper.conf"
+            print_success "Default wallpaper set to 1-on-pole.jpg"
         fi
     else
         print_warning "Wallpapers directory not found: $wallpaper_src"
