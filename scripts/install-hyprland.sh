@@ -92,7 +92,21 @@ if ! command -v wallust &> /dev/null; then
     fi
 fi
 
-# Waybar
+# Quickshell (bar, launcher, OSD, panels) - packaged by the DankLinux PPA
+print_info "Installing Quickshell..."
+if ! apt-cache show quickshell &> /dev/null; then
+    sudo add-apt-repository -y ppa:avengemedia/danklinux
+    sudo apt update
+fi
+# The PPA package does not pull in the QML modules shell.qml imports
+sudo apt install -y \
+    quickshell \
+    qml6-module-qtquick-effects \
+    qml6-module-qtquick-layouts \
+    qml6-module-qtquick-shapes \
+    qml6-module-qt-labs-folderlistmodel
+
+# Waybar (fallback bar, no longer started by default)
 print_info "Installing Waybar..."
 sudo apt install -y waybar
 
