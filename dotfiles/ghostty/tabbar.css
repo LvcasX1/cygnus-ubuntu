@@ -41,3 +41,22 @@ tabbar .end-action button {
   min-width: 20px;
   padding: 0 4px;
 }
+
+/* Solitude colors. libadwaita paints the bar from its own dark palette, so
+ * the terminal's colors have to be restated here. */
+tabbar,
+tabbar tabbox,
+tabbar > revealer > box {
+  background: #101315;
+  color: #798186;
+  box-shadow: none;
+}
+
+tabbar tab:selected {
+  background: #343d41;
+  color: #cacccc;
+}
+
+tabbar tab:hover:not(:selected) {
+  color: #cacccc;
+}

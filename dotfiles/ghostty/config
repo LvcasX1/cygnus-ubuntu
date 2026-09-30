@@ -1,20 +1,50 @@
-# Ported from ~/.config/wezterm/wezterm.lua
+# Ported from ~/.config/wezterm/wezterm.lua, themed in Solitude
 # Ghostty reads this file at ~/.config/ghostty/config
 # Reload a running instance with ctrl+shift+comma.
 
 # --- Font ---
-font-family = Hack Nerd Font
-font-size = 10
+# Solitude, from hypr-setup's desktop/alacritty/alacritty.toml.
+font-family = JetBrainsMono Nerd Font
+font-size = 9
 
 # --- Colors ---
-# wezterm's "Tokyo Night" scheme has background #1a1b26, which matches
-# Ghostty's TokyoNight theme. Variants: TokyoNight Night / Storm / Moon / Day.
-theme = TokyoNight
+# The Solitude palette, inlined as ANSI slots 0-15 so tmux, the prompt and
+# TUIs inherit it. `urgent` (#de6145, bright red) is the only real hue.
+background = #101315
+foreground = #cacccc
+cursor-color = #a5aeb4
+cursor-text = #101315
+selection-foreground = #a5aeb4
+selection-background = #343d41
+search-foreground = #101315
+search-background = #d9dbdc
+search-selected-foreground = #101315
+search-selected-background = #565d60
+split-divider-color = #343d41
+
+palette = 0=#101315
+palette = 1=#565d60
+palette = 2=#9fa5a9
+palette = 3=#d9dbdc
+palette = 4=#798186
+palette = 5=#aeaeae
+palette = 6=#707070
+palette = 7=#cacccc
+palette = 8=#4b4e55
+palette = 9=#de6145
+palette = 10=#343d41
+palette = 11=#c9c2b4
+palette = 12=#5d6367
+palette = 13=#9a9a9a
+palette = 14=#707070
+palette = 15=#a5aeb4
 
 # --- Window ---
-background-opacity = 0.9
-window-padding-x = 4
-window-padding-y = 4
+# Opaque on purpose: Hyprland's solitude-opacity window rule (0.985 / 0.96)
+# already handles transparency, so a second layer here would stack with it.
+background-opacity = 1
+window-padding-x = 14
+window-padding-y = 14
 
 # wezterm window_decorations = "RESIZE" (no title bar)
 window-decoration = none
@@ -37,7 +67,7 @@ gtk-wide-tabs = false
 gtk-toolbar-style = flat
 
 # Shrink the tab bar height. gtk-custom-css takes file paths, not inline CSS.
-gtk-custom-css = /home/lvcas/.config/ghostty/tabbar.css
+gtk-custom-css = ~/.config/ghostty/tabbar.css
 
 # --- Cursor ---
 # wezterm default_cursor_style = "SteadyBlock" (block, no blink)
