@@ -1,0 +1,21 @@
+[SddmGreeterTheme]
+Name=Solitude
+Description=Near-monochrome slate login for the Solitude Hyprland setup
+Author=lvcasx1
+License=MIT
+Type=sddm-theme
+Version=1.0
+MainScript=Main.qml
+ConfigFile=theme.conf
+TranslationsDirectory=/usr/share/sddm/translations
+Theme-Id=solitude
+Theme-API=2.0
+
+# SDDM installs two greeter binaries and reads this key to choose between them:
+# absent or 5 runs /usr/bin/sddm-greeter, built against Qt5; 6 runs
+# sddm-greeter-qt6. This theme needs the Qt6 one — Qt5 has no QtQuick.Effects
+# (MultiEffect draws the wallpaper blur and the frosted card), and its QML
+# engine rejects a versionless `import QtQuick` outright. Without this line the
+# greeter logs "Library import requires a version" and silently falls back to
+# SDDM's embedded theme, which looks like the theme simply never installed.
+QtVersion=6
