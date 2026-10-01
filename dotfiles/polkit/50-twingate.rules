@@ -1,0 +1,16 @@
+// Lets an admin in the active local session start, stop and restart
+// twingate.service without a password, so the bar's Twingate toggle is one
+// click. Only that unit and only those verbs: anything else systemd is asked
+// to do still goes through the normal polkit prompt.
+//
+// The bar calls plain `systemctl start|stop twingate.service` (no pkexec),
+// which systemd checks as org.freedesktop.systemd1.manage-units with the
+// unit and verb attached — that is what this rule matches on.
+polkit.addRule(function (action, subject) {
+    if (action.id !== "org.freedesktop.systemd1.manage-units") return;
+    if (action.lookup("unit") !== "twingate.service") return;
+    var verb = action.lookup("verb");
+    if (verb !== "start" && verb !== "stop" && verb !== "restart") return;
+    if (subject.local && subject.active && subject.isInGroup("sudo"))
+        return polkit.Result.YES;
+});

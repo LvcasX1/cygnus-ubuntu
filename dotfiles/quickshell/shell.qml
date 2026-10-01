@@ -1811,8 +1811,7 @@ ShellRoot {
   // dialog themed by whatever Qt style happens to be set. polkit-kde is no
   // longer started from Startup_Apps: only one agent can register per session.
   //
-  // With the shell down there is no agent, and pkexec refuses outright —
-  // the Twingate panel reports that as "is a polkit agent running?".
+  // With the shell down there is no agent, and pkexec refuses outright.
   PolkitAgent { id: polkit }
 
   readonly property var polkitFlow: polkit.flow
@@ -5411,10 +5410,12 @@ ShellRoot {
   // as the Bluetooth and Tailscale ones, instead of a rofi password prompt and
   // notify-send toasts.
   //
-  // Starting and stopping the service needs root. That goes through pkexec, so
-  // the password is asked by the polkit agent (polkit-kde, started from
-  // Startup_Apps) — never typed into a shell pipe. Everything else, including
-  // `twingate auth` for a locked resource, runs as the user.
+  // Starting and stopping the service is plain `systemctl`, which systemd
+  // authorizes through polkit. dotfiles/polkit/50-twingate.rules (installed
+  // by scripts/install-twingate.sh) allows exactly that unit and those verbs
+  // without a password; without the rule the shell's polkit agent asks.
+  // Everything else, including `twingate auth` for a locked resource, runs
+  // as the user.
   //
   // `twingate status` is only asked while the service is up. Run against a
   // stopped service it spawns twingate-notifier, which finds no auth.sock,
@@ -5512,10 +5513,10 @@ ShellRoot {
     // "authenticating" with the URL, and the probe opens it once.
     function connect() {
       openedAuth = false
-      act("connecting", ["pkexec", "systemctl", "start", "twingate.service"])
+      act("connecting", ["systemctl", "start", "twingate.service"])
     }
     function disconnect() {
-      act("disconnecting", ["pkexec", "systemctl", "stop", "twingate.service"])
+      act("disconnecting", ["systemctl", "stop", "twingate.service"])
     }
     function toggle()     { serviceUp ? disconnect() : connect() }
     function authorize(name) { act("authenticating", ["twingate", "auth", name]) }
@@ -5573,14 +5574,13 @@ ShellRoot {
       stdout: StdioCollector { id: tgActOut; waitForEnd: true }
       stderr: StdioCollector { id: tgActErr; waitForEnd: true }
       onExited: code => {
-        // 126: the polkit dialog was dismissed. Not an error worth a red line —
-        // the user said no. 127 is pkexec refusing outright, which is how a
-        // missing or crashed polkit agent shows up, so that one is reported.
-        if (code === 127) {
-          tgMod.lastError = "Not authorized — is a polkit agent running?"
-        } else if (code !== 0 && code !== 126) {
+        // systemctl prints "Access denied" when polkit said no — no rule
+        // installed and the prompt dismissed, or no agent to ask at all.
+        if (code !== 0) {
           const msg = String(tgActErr.text || tgActOut.text || "").trim().split("\n").pop()
-          tgMod.lastError = msg || ("twingate exited with " + code)
+          tgMod.lastError = /access denied|authentication/i.test(msg)
+            ? "Not authorized — run scripts/install-twingate.sh"
+            : msg || ("twingate exited with " + code)
         }
         tgMod.busy = ""
         tgMod.refresh()
@@ -5660,7 +5660,7 @@ ShellRoot {
 
         PanelEmpty {
           visible: !tgMod.serviceUp && tgMod.busy === ""
-          text: "Twingate is off. Connecting asks for your password."
+          text: "Twingate is off."
         }
 
         // Sign-in: the one state that needs the browser.
