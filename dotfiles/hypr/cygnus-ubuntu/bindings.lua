@@ -7,7 +7,14 @@
 local mainMod     = "SUPER"
 local scriptsDir  = "$HOME/.config/hypr/scripts"
 
-local bind = hl.bind
+-- The "mac" keyboard variant and lv3:lalt_switch turn both Alt keys into AltGr
+-- (MOD5), so a plain ALT bind never fires with them. Every ALT bind is
+-- registered for MOD5 as well; ALT stays for layouts with a regular Alt.
+local function bind(keys, ...)
+    hl.bind(keys, ...)
+    local altgr, n = keys:gsub("%f[%w]ALT%f[%W]", "MOD5")
+    if n > 0 then hl.bind(altgr, ...) end
+end
 
 local function mod(keys)
     return mainMod .. " + " .. keys
@@ -59,15 +66,11 @@ bind(mod("J"), hl.dsp.window.cycle_next())
 bind(mod("K"), hl.dsp.window.cycle_next({ next = false }))
 bind(mod("L"), hl.dsp.focus({ direction = "right" }))
 
--- ALT + H/J/K/L: directional focus. The "mac" keyboard variant and
--- lv3:lalt_switch turn both Alt keys into AltGr (MOD5), so a plain ALT bind
--- never fires with them. ALT is bound too, for layouts with a regular Alt.
-for _, alt in ipairs({ "MOD5", "ALT" }) do
-    bind(alt .. " + H", hl.dsp.focus({ direction = "left" }))
-    bind(alt .. " + J", hl.dsp.focus({ direction = "down" }))
-    bind(alt .. " + K", hl.dsp.focus({ direction = "up" }))
-    bind(alt .. " + L", hl.dsp.focus({ direction = "right" }))
-end
+-- ALT + H/J/K/L: directional focus
+bind("ALT + H", hl.dsp.focus({ direction = "left" }))
+bind("ALT + J", hl.dsp.focus({ direction = "down" }))
+bind("ALT + K", hl.dsp.focus({ direction = "up" }))
+bind("ALT + L", hl.dsp.focus({ direction = "right" }))
 
 -- Cycle windows (ALT + TAB style) and raise the new one
 bind("ALT + Tab", function()
