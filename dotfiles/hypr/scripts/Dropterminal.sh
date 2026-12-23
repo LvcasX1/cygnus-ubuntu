@@ -12,7 +12,9 @@
 
 DEBUG=false
 SPECIAL_WS="special:scratchpad"
-ADDR_FILE="/tmp/dropdown_terminal_addr"
+# Per-user private directory: the address below ends up inside Lua code sent to
+# Hyprland, so other users must not be able to write this file.
+ADDR_FILE="${XDG_RUNTIME_DIR:?XDG_RUNTIME_DIR is not set}/dropdown_terminal_addr"
 
 # Dropdown size and position configuration (percentages)
 WIDTH_PERCENT=65  # Width as percentage of screen width
@@ -200,10 +202,13 @@ calculate_dropdown_position() {
 # Get the current workspace
 CURRENT_WS=$(hyprctl activeworkspace -j | jq -r '.id')
 
-# Function to get stored terminal address
+# Function to get stored terminal address. Prints nothing unless it is a plain
+# hex window address.
 get_terminal_address() {
   if [ -f "$ADDR_FILE" ] && [ -s "$ADDR_FILE" ]; then
-    cut -d' ' -f1 "$ADDR_FILE"
+    local addr
+    read -r addr _ <"$ADDR_FILE"
+    [[ $addr =~ ^0x[0-9a-fA-F]+$ ]] && echo "$addr"
   fi
 }
 
@@ -283,7 +288,7 @@ spawn_terminal() {
 
   if [ -n "$new_addr" ] && [ "$new_addr" != "null" ]; then
     # Store the address and monitor name
-    echo "$new_addr $monitor_name" >"$ADDR_FILE"
+    echo "$new_addr $monitor_name" >"$ADDR_FILE" || return 1
     debug_echo "Terminal created with address: $new_addr in special workspace on monitor $monitor_name"
 
     # Small delay to ensure it's properly in special workspace
