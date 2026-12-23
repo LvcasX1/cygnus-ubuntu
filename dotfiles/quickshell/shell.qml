@@ -1206,9 +1206,22 @@ ShellRoot {
         shell.launcherOpen = false
       }
 
+      // Rows appearing or scrolling under a resting pointer also fire hover
+      // events, which would steal the selection from the first result. Only
+      // follow the pointer once it has moved from where it was last seen.
+      property var lastPointer: null
+      function hoverRow(area, index) {
+        const p = area.mapToItem(null, area.mouseX, area.mouseY)
+        const moved = lastPointer !== null
+          && (Math.abs(p.x - lastPointer.x) >= 1 || Math.abs(p.y - lastPointer.y) >= 1)
+        if (lastPointer === null || moved) lastPointer = { x: p.x, y: p.y }
+        if (moved) list.currentIndex = index
+      }
+
       // Reset on every open, so it never reappears holding a stale query.
       onVisibleChanged: {
         if (visible) {
+          lastPointer = null
           query = ""
           list.currentIndex = 0
           input.forceActiveFocus()
@@ -1485,10 +1498,12 @@ ShellRoot {
               }
 
               MouseArea {
+                id: lrowMouse
                 anchors.fill: parent
                 cursorShape: Qt.PointingHandCursor
                 onClicked: launcherWin.run(lrow.modelData)
-                onEntered: list.currentIndex = lrow.index
+                onEntered: launcherWin.hoverRow(lrowMouse, lrow.index)
+                onPositionChanged: launcherWin.hoverRow(lrowMouse, lrow.index)
                 hoverEnabled: true
               }
             }
