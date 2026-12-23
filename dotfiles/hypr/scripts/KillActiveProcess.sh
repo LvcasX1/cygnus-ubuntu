@@ -4,8 +4,9 @@
 # Copied from Discord post. Thanks to @Zorg
 
 
-# Get id of an active window
-active_pid=$(hyprctl activewindow | grep -o 'pid: [0-9]*' | cut -d' ' -f2)
+# Read the pid from the JSON field. Grepping the plain output would also match
+# a "pid: N" inside the window title, which any web page can set.
+active_pid=$(hyprctl -j activewindow | jq -r '.pid // empty')
 
-# Close active window
-kill $active_pid
+# Ask the process to quit (SIGTERM). With no focused window there is no pid.
+[[ $active_pid =~ ^[1-9][0-9]*$ ]] && kill -- "$active_pid"
