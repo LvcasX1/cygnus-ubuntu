@@ -1514,8 +1514,8 @@ ShellRoot {
   }
 
   // Wallpaper picker. The launcher's frame — dim, bordered island, Escape or a
-  // click outside to leave — around a grid of the backgrounds folder. Arrows or
-  // hover move the selection, Enter or a click applies; the image on screen
+  // click outside to leave — around a grid of the backgrounds folder. Arrows,
+  // h/j/k/l, g/G (first/last) or hover move the selection, Enter or a click applies; the image on screen
   // wears the bright ring, the selection the dim one.
   Variants {
     model: Quickshell.screens
@@ -1538,9 +1538,21 @@ ShellRoot {
         shell.wallOpen = false
       }
 
+      // Same guard as the launcher's hoverRow: a tile appearing or scrolling
+      // under a resting pointer must not take the selection.
+      property var lastPointer: null
+      function hoverTile(area, index) {
+        const p = area.mapToItem(null, area.mouseX, area.mouseY)
+        const moved = lastPointer !== null
+          && (Math.abs(p.x - lastPointer.x) >= 1 || Math.abs(p.y - lastPointer.y) >= 1)
+        if (lastPointer === null || moved) lastPointer = { x: p.x, y: p.y }
+        if (moved) grid.currentIndex = index
+      }
+
       // Opens on the image already showing, so Enter straight away is a no-op.
       onVisibleChanged: {
         if (!visible) return
+        lastPointer = null
         let i = 0
         for (let k = 0; k < wallModel.count; k++)
           if (shell.wallIsCurrent(wallModel.get(k, "fileName"))) i = k
@@ -1612,7 +1624,7 @@ ShellRoot {
             }
 
             Text {
-              text: "↵ apply  esc/q close"
+              text: "hjkl move  ↵ apply  esc/q close"
               font.family: shell.fontFamily
               font.pixelSize: shell.fontSize
               color: shell.muted
@@ -1647,7 +1659,18 @@ ShellRoot {
 
             Keys.onEscapePressed: shell.wallOpen = false
             Keys.onPressed: event => {
-              if (event.text.toLowerCase() === "q") { shell.wallOpen = false; event.accepted = true }
+              switch (event.text) {
+                case "q": case "Q": shell.wallOpen = false; break
+                case "h": grid.moveCurrentIndexLeft();  break
+                case "j": grid.moveCurrentIndexDown();  break
+                case "k": grid.moveCurrentIndexUp();    break
+                case "l": grid.moveCurrentIndexRight(); break
+                case "g": if (grid.count > 0) grid.currentIndex = 0; break
+                case "G": grid.currentIndex = grid.count - 1; break
+                default: return
+              }
+              event.accepted = true
+              if (shell.wallOpen) grid.positionViewAtIndex(grid.currentIndex, GridView.Contain)
             }
             Keys.onReturnPressed: wallWin.apply(currentIndex)
             Keys.onEnterPressed: wallWin.apply(currentIndex)
@@ -1706,10 +1729,12 @@ ShellRoot {
               }
 
               MouseArea {
+                id: wcellMouse
                 anchors.fill: parent
                 hoverEnabled: true
                 cursorShape: Qt.PointingHandCursor
-                onEntered: grid.currentIndex = wcell.index
+                onEntered: wallWin.hoverTile(wcellMouse, wcell.index)
+                onPositionChanged: wallWin.hoverTile(wcellMouse, wcell.index)
                 onClicked: wallWin.apply(wcell.index)
               }
             }
