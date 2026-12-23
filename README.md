@@ -234,12 +234,14 @@ Default modifier key: `SUPER`. The full list is in
 | Keybinding | Action |
 |------------|--------|
 | `SUPER + W` | Close window |
+| `SUPER + Q` | Quit app (all its windows) |
 | `SUPER + T` | Toggle floating/tiling |
 | `SUPER + F` | Fullscreen |
 | `SUPER + CTRL + F` | Maximize (keep bar visible) |
 | `SUPER + A` | Toggle split direction |
 | `SUPER + O` | Pop window out |
-| `SUPER + H/J/K/L` or arrows | Move focus |
+| `ALT + H/J/K/L` or `SUPER` + arrows | Move focus left/down/up/right |
+| `SUPER + H/L`, `SUPER + J/K` | Move focus left/right, cycle windows |
 | `SUPER + -` / `SUPER + =` | Shrink / grow width |
 | `SUPER + SHIFT + -` / `SUPER + SHIFT + =` | Shrink / grow height |
 | `SUPER + Mouse drag` | Move (left) / resize (right) |
@@ -281,7 +283,7 @@ or `quickshell ipc call menu run lock`.
 | `SUPER + CTRL + Escape` | btop |
 | `SUPER + ALT + Space` | Cygnus-Ubuntu menu (rofi) |
 | `CTRL + ALT + L` | Lock screen |
-| `SUPER + SHIFT + Q` | Exit Hyprland |
+| `SUPER + CTRL + SHIFT + Q` | Exit Hyprland |
 
 ### Utilities
 | Keybinding | Action |
