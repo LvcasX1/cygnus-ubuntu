@@ -107,7 +107,7 @@ show_system() {
         *Suspend*) systemctl suspend ;;
         *Restart*) systemctl reboot ;;
         *Shutdown*) systemctl poweroff ;;
-        *Logout*) hyprctl dispatch exit 0 ;;
+        *Logout*) hyprctl dispatch 'hl.dsp.exit()' ;;
         *Back*) show_main ;;
     esac
 }

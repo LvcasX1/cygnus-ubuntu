@@ -795,7 +795,7 @@ ShellRoot {
     switch (act) {
       case "lock":     archExec("hyprlock");            break
       case "suspend":  archExec("systemctl suspend");   break
-      case "logout":   archExec("hyprctl dispatch exit"); break
+      case "logout":   archExec("hyprctl dispatch 'hl.dsp.exit()'"); break
       case "reboot":   archExec("systemctl reboot");    break
       case "poweroff": archExec("systemctl poweroff");  break
     }
@@ -2285,7 +2285,7 @@ ShellRoot {
         MouseArea {
           anchors.fill: parent
           cursorShape: Qt.PointingHandCursor
-          onClicked: Hyprland.dispatch("workspace " + modelData)
+          onClicked: Hyprland.dispatch("hl.dsp.focus({ workspace = " + modelData + " })")
         }
       }
     }
@@ -6707,22 +6707,24 @@ ShellRoot {
         return out.sort((a, b) => b - a)
       }
 
-      // Set one output's mode and scale. The line is written into monitors.conf
-      // (nwg-displays' format, sourced by hyprland.conf) before the keyword is
-      // sent, not after: Hyprland reloads on the file change, and a reload that
-      // wins the race against a late write puts the previous value back. The
-      // output keeps the position already recorded for it, so a multi-monitor
-      // layout survives a scale change. The mode is always written out in full,
-      // so changing the scale keeps a chosen refresh rate and the other way round.
+      // Set one output's mode and scale. The hl.monitor() line is written into
+      // monitors.lua (one line per output, required by hyprland.lua) before it is
+      // sent with `hyprctl eval`, not after: Hyprland reloads on the file change,
+      // and a reload that wins the race against a late write puts the previous
+      // value back. The output keeps the position already recorded for it, so a
+      // multi-monitor layout survives a scale change. The mode is always written
+      // out in full, so changing the scale keeps a chosen refresh rate and the
+      // other way round.
       function applyMonitor(name, width, height, hz, scale) {
         const mode = width + "x" + height + "@" + hz.toFixed(3)
         const exact = scale.toFixed(6)
         setScale.command = ["sh", "-c",
-          'f="$HOME/.config/hypr/monitors.conf"; touch "$f"; '
-          + 'pos=$(awk -F, -v o="monitor=$1" \'$1 == o { print $3; exit }\' "$f"); '
-          + '[ -n "$pos" ] || pos=auto; l="$1,$2,$pos,$3"; '
-          + '{ grep -v "^monitor=$1," "$f"; echo "monitor=$l"; } > "$f.tmp" '
-          + '&& cat "$f.tmp" > "$f" && rm -f "$f.tmp" && hyprctl keyword monitor "$l"',
+          'f="$HOME/.config/hypr/monitors.lua"; touch "$f"; '
+          + 'pos=$(grep -F "output = \\"$1\\"" "$f" | sed -n \'s/.*position = "\\([^"]*\\)".*/\\1/p\' | head -n 1); '
+          + '[ -n "$pos" ] || pos=auto; '
+          + 'l="hl.monitor({ output = \\"$1\\", mode = \\"$2\\", position = \\"$pos\\", scale = $3 })"; '
+          + '{ grep -vF "output = \\"$1\\"" "$f"; echo "$l"; } > "$f.tmp" '
+          + '&& cat "$f.tmp" > "$f" && rm -f "$f.tmp" && hyprctl eval "$l"',
           "sh", name, mode, exact]
         setScale.running = true
         if (name === shell.monName) shell.monScale = scale
