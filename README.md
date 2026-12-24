@@ -303,7 +303,7 @@ or `quickshell ipc call menu run lock`.
 | `Print` | Full screenshot |
 | `SUPER + Print` | Area screenshot |
 | `ALT + Print` | Active window |
-| `SUPER + SHIFT + Print` | Screenshot + edit (swappy) |
+| `SUPER + SHIFT + Print` | Screenshot + edit (Satty, or swappy if missing) |
 
 ### Media Keys
 | Keybinding | Action |

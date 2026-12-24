@@ -200,7 +200,7 @@ bind(mod("CTRL + N"), exec(scriptsDir .. '/Hyprsunset.sh toggle 2>/dev/null || n
 -- ═══════════════════════════════════════════════════════════════
 bind("Print",               exec(scriptsDir .. "/ScreenShot.sh --now"))
 bind(mod("Print"),          exec(scriptsDir .. "/ScreenShot.sh --area"))
-bind(mod("SHIFT + Print"),  exec(scriptsDir .. "/ScreenShot.sh --swappy"))
+bind(mod("SHIFT + Print"),  exec(scriptsDir .. "/ScreenShot.sh --satty"))
 bind("ALT + Print",         exec(scriptsDir .. "/ScreenShot.sh --active"))
 -- macOS-style (macshot.py), on SUPER CTRL SHIFT: 3 = full screen, 4 = area (Space = window), 5 = menu.
 -- Add ALT (or hold Ctrl while selecting) to copy to the clipboard instead of saving.

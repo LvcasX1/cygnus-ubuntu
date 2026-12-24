@@ -139,6 +139,16 @@ shotswappy() {
   fi
 }
 
+# Select a region and open it in Satty; falls back to swappy if Satty is missing
+shotsatty() {
+	local geo satty
+	# Hyprland's PATH does not include ~/.local/bin
+	satty=$(PATH="$HOME/.local/bin:$PATH" command -v satty) || { shotswappy; return; }
+	geo=$(slurp) || return
+	grim -g "$geo" -t ppm - | "$satty" --filename - --copy-command wl-copy --early-exit \
+		--output-filename "${dir}/${file}"
+}
+
 if [[ ! -d "$dir" ]]; then
 	mkdir -p "$dir"
 fi
@@ -157,8 +167,10 @@ elif [[ "$1" == "--active" ]]; then
 	shotactive
 elif [[ "$1" == "--swappy" ]]; then
 	shotswappy
+elif [[ "$1" == "--satty" ]]; then
+	shotsatty
 else
-	echo -e "Available Options : --now --in5 --in10 --win --area --active --swappy"
+	echo -e "Available Options : --now --in5 --in10 --win --area --active --swappy --satty"
 fi
 
 exit 0
